@@ -154,9 +154,22 @@ jobs:
   # intentionally uses placeholder Clerk keys, which can't sign anyone in. Skips itself (rather
   # than failing) when those secrets aren't configured, since setting them up is the user's
   # action, not something this workflow file can do on its own. See apps/web/e2e/README.md.
+  # `secrets` isn't allowed in a job-level `if` (GitHub rejects the whole workflow), so this
+  # gate reads the secret through env and hands a plain boolean to the playwright job.
+  e2e-gate:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          KEY: ${{ secrets.E2E_CLERK_SECRET_KEY }}
+        run: if [ -n "$KEY" ]; then echo "enabled=true"; else echo "enabled=false"; fi >> "$GITHUB_OUTPUT"
+
   playwright:
     runs-on: ubuntu-latest
-    if: ${{ secrets.E2E_CLERK_SECRET_KEY != '' }}
+    needs: e2e-gate
+    if: ${{ needs.e2e-gate.outputs.enabled == 'true' }}
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://novadrive:novadrive@localhost:5432/novadrive?schema=public
