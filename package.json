@@ -16,7 +16,16 @@
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
-    "turbo": "^2.3.3",
-    "typescript": "^5.7.2"
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@prisma/config>effect": "^3.22.1",
+      "next>postcss": "^8.5.12",
+      "@tailwindcss/typography>postcss-selector-parser": "^6.1.6",
+      "typed-rest-client>qs": "^6.15.2",
+      "@stryker-mutator/instrumenter>semver": "^7.8.6"
+    }
   }
 }
